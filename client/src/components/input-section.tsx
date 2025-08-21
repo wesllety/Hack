@@ -161,7 +161,7 @@ export default function InputSection({ onVideoExtracted, onExtractionStarted }: 
                   <Checkbox
                     id="include-replies"
                     checked={includeReplies}
-                    onCheckedChange={setIncludeReplies}
+                    onCheckedChange={(checked) => setIncludeReplies(checked as boolean)}
                   />
                   <Label htmlFor="include-replies" className="text-sm text-gray-700">
                     Incluir respostas
@@ -171,7 +171,7 @@ export default function InputSection({ onVideoExtracted, onExtractionStarted }: 
                   <Checkbox
                     id="pinned-only"
                     checked={pinnedOnly}
-                    onCheckedChange={setPinnedOnly}
+                    onCheckedChange={(checked) => setPinnedOnly(checked as boolean)}
                   />
                   <Label htmlFor="pinned-only" className="text-sm text-gray-700">
                     Apenas comentários fixados

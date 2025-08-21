@@ -7,7 +7,12 @@ interface AnalyticsSectionProps {
 }
 
 export default function AnalyticsSection({ videoId }: AnalyticsSectionProps) {
-  const { data: analytics, isLoading } = useQuery({
+  const { data: analytics, isLoading } = useQuery<{
+    totalComments: number;
+    totalLikes: number;
+    withReplies: number;
+    averageLikes: number;
+  }>({
     queryKey: ['/api/videos', videoId, 'analytics'],
     enabled: !!videoId,
   });

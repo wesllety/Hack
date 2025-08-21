@@ -48,7 +48,15 @@ export class MemStorage implements IStorage {
   }
 
   async createVideo(insertVideo: InsertVideo): Promise<Video> {
-    const video: Video = { ...insertVideo, extractedAt: new Date() };
+    const video: Video = { 
+      ...insertVideo, 
+      extractedAt: new Date(),
+      duration: insertVideo.duration ?? null,
+      viewCount: insertVideo.viewCount ?? null,
+      likeCount: insertVideo.likeCount ?? null,
+      commentCount: insertVideo.commentCount ?? null,
+      thumbnail: insertVideo.thumbnail ?? null
+    };
     this.videos.set(video.id, video);
     return video;
   }
@@ -84,13 +92,13 @@ export class MemStorage implements IStorage {
     // Apply filter
     switch (options.filter) {
       case 'replies':
-        filteredComments = filteredComments.filter(comment => comment.totalReplyCount > 0);
+        filteredComments = filteredComments.filter(comment => (comment.totalReplyCount || 0) > 0);
         break;
       case 'no-replies':
-        filteredComments = filteredComments.filter(comment => comment.totalReplyCount === 0);
+        filteredComments = filteredComments.filter(comment => (comment.totalReplyCount || 0) === 0);
         break;
       case 'high-likes':
-        filteredComments = filteredComments.filter(comment => comment.likeCount >= 100);
+        filteredComments = filteredComments.filter(comment => (comment.likeCount || 0) >= 100);
         break;
     }
 
@@ -121,7 +129,13 @@ export class MemStorage implements IStorage {
   }
 
   async createComment(insertComment: InsertComment): Promise<Comment> {
-    const comment: Comment = { ...insertComment };
+    const comment: Comment = { 
+      ...insertComment,
+      likeCount: insertComment.likeCount ?? null,
+      authorProfileImageUrl: insertComment.authorProfileImageUrl ?? null,
+      totalReplyCount: insertComment.totalReplyCount ?? null,
+      parentId: insertComment.parentId ?? null
+    };
     this.comments.set(comment.id, comment);
     return comment;
   }
@@ -142,6 +156,10 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       completedAt: null,
+      progress: insertJob.progress ?? null,
+      totalComments: insertJob.totalComments ?? null,
+      processedComments: insertJob.processedComments ?? null,
+      error: insertJob.error ?? null
     };
     this.extractionJobs.set(id, job);
     return job;
@@ -175,7 +193,7 @@ export class MemStorage implements IStorage {
 
     const totalComments = videoComments.length;
     const totalLikes = videoComments.reduce((sum, comment) => sum + (comment.likeCount || 0), 0);
-    const withReplies = videoComments.filter(comment => comment.totalReplyCount > 0).length;
+    const withReplies = videoComments.filter(comment => (comment.totalReplyCount || 0) > 0).length;
     const averageLikes = totalComments > 0 ? Math.round(totalLikes / totalComments) : 0;
 
     return {

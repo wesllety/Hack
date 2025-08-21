@@ -24,7 +24,7 @@ export default function CommentsSection({
 }: CommentsSectionProps) {
   const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery<{ comments: Comment[]; total: number }>({
     queryKey: ['/api/videos', videoId, 'comments', { page, sortBy, filterBy, searchQuery }],
     enabled: !!videoId,
   });

@@ -1,11 +1,11 @@
-import Header from "@/components/header";
-import InputSection from "@/components/input-section";
-import ProgressSection from "@/components/progress-section";
-import VideoInfo from "@/components/video-info";
-import ControlsSection from "@/components/controls-section";
-import CommentsSection from "@/components/comments-section";
-import AnalyticsSection from "@/components/analytics-section";
-import Footer from "@/components/footer";
+import Header from "../components/header";
+import InputSection from "../components/input-section";
+import ProgressSection from "../components/progress-section";
+import VideoInfo from "../components/video-info";
+import ControlsSection from "../components/controls-section";
+import CommentsSection from "../components/comments-section";
+import AnalyticsSection from "../components/analytics-section";
+import Footer from "../components/footer";
 import { useState } from "react";
 import { Video, ExtractionJob } from "@shared/schema";
 

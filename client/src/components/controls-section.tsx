@@ -25,7 +25,7 @@ export default function ControlsSection({
   searchQuery,
   onSearchChange,
 }: ControlsSectionProps) {
-  const { data: commentsData } = useQuery({
+  const { data: commentsData } = useQuery<{ comments: any[]; total: number }>({
     queryKey: ['/api/videos', videoId, 'comments'],
     enabled: !!videoId,
   });

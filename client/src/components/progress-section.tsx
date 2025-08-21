@@ -12,7 +12,7 @@ interface ProgressSectionProps {
 }
 
 export default function ProgressSection({ job, onJobUpdate }: ProgressSectionProps) {
-  const { data: updatedJob, isLoading } = useQuery({
+  const { data: updatedJob, isLoading } = useQuery<ExtractionJob>({
     queryKey: ['/api/extraction-jobs', job.id],
     refetchInterval: job.status === 'processing' ? 2000 : false,
     enabled: !!job.id,
@@ -39,10 +39,10 @@ export default function ProgressSection({ job, onJobUpdate }: ProgressSectionPro
           </div>
           <h3 className="text-lg font-semibold text-gray-900 mb-2">Extraindo Comentários...</h3>
           <p className="text-gray-600 mb-4">
-            Processando comentário {currentJob.processedComments} de {currentJob.totalComments || '...'}
+            Processando comentário {currentJob.processedComments || 0} de {currentJob.totalComments || '...'}
           </p>
           
-          <Progress value={currentJob.progress} className="w-full mb-4" />
+          <Progress value={currentJob.progress || 0} className="w-full mb-4" />
           
           <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
             Cancelar Extração
