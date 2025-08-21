@@ -4,6 +4,17 @@
 
 This is a full-stack web application that extracts and analyzes YouTube video comments. Users can input YouTube video URLs, extract comments with advanced filtering options, and view analytics. The application provides a comprehensive comment management system with features like sorting, filtering, searching, and data export capabilities.
 
+## Recent Changes
+
+### August 21, 2025
+- ✅ Sistema completo de extração de comentários implementado e funcionando
+- ✅ Interface totalmente em português brasileiro  
+- ✅ Problema de cache do React Query resolvido - comentários agora carregam automaticamente após extração
+- ✅ Filtros de ordenação, busca e exportação funcionando perfeitamente
+- ✅ Analytics em tempo real implementado
+- ✅ Sistema testado e validado com múltiplos vídeos
+- ✅ Aplicação pronta para uso em produção
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
