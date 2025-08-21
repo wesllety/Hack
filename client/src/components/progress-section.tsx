@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { ExtractionJob } from "@shared/schema";
 import { RefreshCw } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
 
 interface ProgressSectionProps {
   job: ExtractionJob;
@@ -21,6 +22,16 @@ export default function ProgressSection({ job, onJobUpdate }: ProgressSectionPro
   useEffect(() => {
     if (updatedJob && updatedJob.id === job.id) {
       onJobUpdate(updatedJob);
+      
+      // Se a extração foi concluída, invalidar cache dos comentários
+      if (updatedJob.status === 'completed') {
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/videos', updatedJob.videoId, 'comments'] 
+        });
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/videos', updatedJob.videoId, 'analytics'] 
+        });
+      }
     }
   }, [updatedJob, job.id, onJobUpdate]);
 

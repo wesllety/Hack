@@ -39,6 +39,8 @@ export default function CommentsSection({
       return response.json();
     },
     enabled: !!videoId,
+    staleTime: 0, // Força sempre buscar dados frescos
+    refetchOnMount: true,
   });
 
   const toggleReplies = (commentId: string) => {
