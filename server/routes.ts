@@ -28,15 +28,27 @@ async function fetchVideoInfo(videoId: string) {
     throw new Error('Chave da API do YouTube não configurada');
   }
 
-  const response = await fetch(
-    `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoId}&key=${apiKey}`
-  );
+  console.log(`Buscando informações do vídeo: ${videoId}`);
+  
+  const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoId}&key=${apiKey}`;
+  console.log(`URL da API: ${url.replace(apiKey, '[API_KEY]')}`);
+  
+  const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error('Erro ao buscar informações do vídeo');
+    const errorText = await response.text();
+    console.error(`Erro na API do YouTube (${response.status}):`, errorText);
+    
+    if (response.status === 403) {
+      throw new Error('Cota da API do YouTube excedida ou chave inválida');
+    } else if (response.status === 400) {
+      throw new Error('Parâmetros inválidos na requisição');
+    }
+    throw new Error(`Erro na API do YouTube: ${response.status}`);
   }
 
   const data = await response.json();
+  console.log('Resposta da API:', JSON.stringify(data, null, 2));
   
   if (!data.items || data.items.length === 0) {
     throw new Error('Vídeo não encontrado ou é privado');
@@ -124,8 +136,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Extract video info
   app.post("/api/videos/extract", async (req, res) => {
     try {
+      console.log('Requisição recebida:', req.body);
       const { url } = videoQuerySchema.parse(req.body);
+      console.log('URL validada:', url);
+      
       const videoId = await extractVideoId(url);
+      console.log('Video ID extraído:', videoId);
       
       // Check if video already exists
       let video = await storage.getVideo(videoId);
@@ -137,6 +153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(video);
     } catch (error) {
+      console.error('Erro na extração:', error);
       res.status(400).json({ 
         message: error instanceof Error ? error.message : 'Erro ao extrair informações do vídeo' 
       });
