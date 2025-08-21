@@ -56,7 +56,7 @@ export default function ControlsSection({
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Comentários Extraídos</h3>
             <p className="text-sm text-gray-600">
-              {commentsData?.total || 0} comentários encontrados
+              {commentsData?.total || 0} comentários {commentsData?.total ? 'encontrados' : 'aguardando extração'}
             </p>
           </div>
           

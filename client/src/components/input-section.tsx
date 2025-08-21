@@ -81,7 +81,7 @@ export default function InputSection({ onVideoExtracted, onExtractionStarted }: 
       // First extract video info
       const video = await extractVideoMutation.mutateAsync(url);
       
-      // Then start comment extraction
+      // Then start comment extraction automatically
       const maxComments = commentLimit === "Todos" ? 10000 : parseInt(commentLimit);
       await extractCommentsMutation.mutateAsync({ videoId: video.id, maxComments });
     } catch (error) {
