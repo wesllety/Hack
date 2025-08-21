@@ -14,6 +14,11 @@ export default function AnalyticsSection({ videoId }: AnalyticsSectionProps) {
     averageLikes: number;
   }>({
     queryKey: ['/api/videos', videoId, 'analytics'],
+    queryFn: async () => {
+      const response = await fetch(`/api/videos/${videoId}/analytics`);
+      if (!response.ok) throw new Error('Erro ao carregar analytics');
+      return response.json();
+    },
     enabled: !!videoId,
   });
 

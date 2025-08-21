@@ -26,7 +26,12 @@ export default function ControlsSection({
   onSearchChange,
 }: ControlsSectionProps) {
   const { data: commentsData } = useQuery<{ comments: any[]; total: number }>({
-    queryKey: ['/api/videos', videoId, 'comments'],
+    queryKey: ['/api/videos', videoId, 'comments', 'summary'],
+    queryFn: async () => {
+      const response = await fetch(`/api/videos/${videoId}/comments?page=1&limit=1`);
+      if (!response.ok) throw new Error('Erro ao carregar dados');
+      return response.json();
+    },
     enabled: !!videoId,
   });
 

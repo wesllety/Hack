@@ -25,7 +25,19 @@ export default function CommentsSection({
   const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
 
   const { data, isLoading, error } = useQuery<{ comments: Comment[]; total: number }>({
-    queryKey: ['/api/videos', videoId, 'comments', { page, sortBy, filterBy, searchQuery }],
+    queryKey: ['/api/videos', videoId, 'comments', page, sortBy, filterBy, searchQuery],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: '20',
+        sortBy,
+        filter: filterBy,
+        ...(searchQuery && { search: searchQuery })
+      });
+      const response = await fetch(`/api/videos/${videoId}/comments?${params}`);
+      if (!response.ok) throw new Error('Erro ao carregar comentários');
+      return response.json();
+    },
     enabled: !!videoId,
   });
 
