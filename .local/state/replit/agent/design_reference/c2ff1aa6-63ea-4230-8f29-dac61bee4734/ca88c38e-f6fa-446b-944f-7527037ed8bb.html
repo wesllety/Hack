@@ -1,0 +1,459 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Comment Extractor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'youtube-red': '#FF0000',
+                        'youtube-dark': '#1F1F1F',
+                        'youtube-gray': '#606060',
+                        'youtube-light': '#F9F9F9'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-inter bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: Header [navigation and branding] -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-youtube-red rounded-lg flex items-center justify-center">
+                        <i class="fab fa-youtube text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">YouTube Comment Extractor</h1>
+                        <p class="text-sm text-gray-500">Extract, organize, and download video comments</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-question-circle text-lg"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-cog text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent [primary application interface] -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- @COMPONENT: VideoInputSection [URL input and extraction controls] -->
+        <div class="bg-white rounded-xl shadow-sm border p-6 mb-8">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-8 h-8 bg-youtube-red rounded-lg flex items-center justify-center">
+                    <i class="fas fa-link text-white text-sm"></i>
+                </div>
+                <h2 class="text-lg font-semibold text-gray-900">Extract Comments</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                <div class="lg:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">YouTube Video URL or ID</label>
+                    <input 
+                        type="text" 
+                        placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ or dQw4w9WgXcQ"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent transition-colors"
+                        data-bind="videoUrl"
+                        data-mock="true"
+                    />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Max Comments</label>
+                    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent">
+                        <option data-mock="true">100</option>
+                        <option data-mock="true">500</option>
+                        <option data-mock="true">1000</option>
+                        <option data-mock="true">All</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button 
+                        class="w-full bg-youtube-red text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors font-medium"
+                        data-event="click:handleExtraction"
+                        data-implementation="Should validate URL and initiate comment extraction"
+                    >
+                        <i class="fas fa-download mr-2"></i>Extract Comments
+                    </button>
+                </div>
+            </div>
+
+            <!-- @STATE: isExtracting:boolean = false -->
+            <!-- Extraction Progress -->
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200" data-mock="true" style="display: none;" data-bind="showProgress">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-blue-700">Extracting comments...</span>
+                    <span class="text-sm text-blue-600" data-bind="progress.percentage" data-mock="true">65%</span>
+                </div>
+                <div class="w-full bg-blue-200 rounded-full h-2">
+                    <div class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 65%" data-bind="progress.width"></div>
+                </div>
+                <p class="text-xs text-blue-600 mt-2" data-bind="progress.status" data-mock="true">Processing 650 of 1000 comments...</p>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VideoInputSection -->
+
+        <!-- @COMPONENT: VideoPreview [extracted video information] -->
+        <div class="bg-white rounded-xl shadow-sm border p-6 mb-8" data-mock="true">
+            <div class="flex items-start space-x-4">
+                <!-- Mock YouTube video thumbnail -->
+                <div class="flex-shrink-0">
+                    <img 
+                        src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=320&h=180" 
+                        alt="Video thumbnail" 
+                        class="w-32 h-18 rounded-lg object-cover"
+                        data-mock-image="true"
+                        data-implementation="Use actual YouTube video thumbnail"
+                    />
+                </div>
+                <div class="flex-grow min-w-0">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2" data-bind="video.title" data-mock="true">
+                        Amazing Technology Tutorial - Complete Guide
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-4">
+                        <span data-bind="video.channelName" data-mock="true"><i class="fas fa-user-circle mr-1"></i>TechChannel Pro</span>
+                        <span data-bind="video.viewCount" data-mock="true"><i class="fas fa-eye mr-1"></i>1.2M views</span>
+                        <span data-bind="video.publishedAt" data-mock="true"><i class="fas fa-calendar mr-1"></i>2 days ago</span>
+                        <span data-bind="video.duration" data-mock="true"><i class="fas fa-clock mr-1"></i>15:32</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-gray-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-gray-900" data-bind="stats.totalComments" data-mock="true">847</div>
+                            <div class="text-xs text-gray-500">Total Comments</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-gray-900" data-bind="stats.withReplies" data-mock="true">156</div>
+                            <div class="text-xs text-gray-500">With Replies</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-gray-900" data-bind="stats.avgLikes" data-mock="true">23</div>
+                            <div class="text-xs text-gray-500">Avg. Likes</div>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-gray-900" data-bind="stats.topLikes" data-mock="true">1.2k</div>
+                            <div class="text-xs text-gray-500">Top Likes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VideoPreview -->
+
+        <!-- @COMPONENT: CommentControls [sorting, filtering, and export] -->
+        <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-sort text-gray-400"></i>
+                        <label class="text-sm font-medium text-gray-700">Sort by:</label>
+                        <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-youtube-red focus:border-transparent">
+                            <option data-mock="true">Relevance</option>
+                            <option data-mock="true">Most Likes</option>
+                            <option data-mock="true">Newest First</option>
+                            <option data-mock="true">Oldest First</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-search text-gray-400"></i>
+                        <input 
+                            type="text" 
+                            placeholder="Search comments..."
+                            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-youtube-red focus:border-transparent w-48"
+                            data-bind="searchQuery"
+                        />
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-filter text-gray-400"></i>
+                        <button class="border border-gray-300 rounded-lg px-3 py-2 text-sm hover:bg-gray-50 transition-colors">
+                            Filters <span class="ml-1 bg-youtube-red text-white text-xs px-2 py-0.5 rounded-full" data-mock="true">2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="flex bg-gray-100 rounded-lg p-1">
+                        <button class="px-3 py-1 bg-white rounded-md shadow-sm text-sm font-medium transition-colors">
+                            <i class="fas fa-th-large mr-1"></i>Cards
+                        </button>
+                        <button class="px-3 py-1 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                            <i class="fas fa-list mr-1"></i>Table
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <button 
+                            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                            data-event="click:handleExport"
+                            data-implementation="Should open export modal with format options"
+                        >
+                            <i class="fas fa-download mr-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CommentControls -->
+
+        <!-- @COMPONENT: CommentsList [display extracted comments] -->
+        <div class="space-y-4">
+            <!-- @MAP: comments.map(comment => ( -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow" data-mock="true">
+                <div class="flex items-start space-x-4">
+                    <!-- User avatar -->
+                    <img 
+                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                        alt="User avatar" 
+                        class="w-10 h-10 rounded-full object-cover"
+                        data-bind="comment.author.avatar"
+                        data-mock-image="true"
+                    />
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h4 class="font-medium text-gray-900" data-bind="comment.author.name" data-mock="true">@techUser2023</h4>
+                            <span class="text-sm text-gray-500" data-bind="comment.publishedAt" data-mock="true">2 hours ago</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                                    <i class="fas fa-thumbs-up mr-1 text-xs"></i>
+                                    <span data-bind="comment.likeCount" data-mock="true">42</span>
+                                </span>
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800" data-bind="comment.replyCount" data-mock="true">
+                                    <i class="fas fa-reply mr-1 text-xs"></i>3 replies
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 leading-relaxed mb-3" data-bind="comment.text" data-mock="true">
+                            This tutorial is absolutely amazing! The explanation is so clear and easy to follow. I've been struggling with this concept for weeks and this video finally made it click for me. Thank you so much for creating such high-quality content! 🙏
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <span data-bind="comment.sentiment" data-mock="true">
+                                    <i class="fas fa-smile text-green-500 mr-1"></i>Positive
+                                </span>
+                                <span data-bind="comment.wordCount" data-mock="true">47 words</span>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow" data-mock="true">
+                <div class="flex items-start space-x-4">
+                    <img 
+                        src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                        alt="User avatar" 
+                        class="w-10 h-10 rounded-full object-cover"
+                        data-mock-image="true"
+                    />
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h4 class="font-medium text-gray-900" data-mock="true">@creativeDesigner</h4>
+                            <span class="text-sm text-gray-500" data-mock="true">5 hours ago</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                                    <i class="fas fa-thumbs-up mr-1 text-xs"></i>
+                                    <span data-mock="true">128</span>
+                                </span>
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800" data-mock="true">
+                                    <i class="fas fa-reply mr-1 text-xs"></i>7 replies
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 leading-relaxed mb-3" data-mock="true">
+                            Great content as always! One quick question though - at 8:42 you mentioned using the alternative method, but I couldn't quite catch what tool you were referring to. Could you clarify? Thanks!
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <span data-mock="true">
+                                    <i class="fas fa-meh text-yellow-500 mr-1"></i>Neutral
+                                </span>
+                                <span data-mock="true">32 words</span>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow" data-mock="true">
+                <div class="flex items-start space-x-4">
+                    <img 
+                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                        alt="User avatar" 
+                        class="w-10 h-10 rounded-full object-cover"
+                        data-mock-image="true"
+                    />
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h4 class="font-medium text-gray-900" data-mock="true">@developerMike</h4>
+                            <span class="text-sm text-gray-500" data-mock="true">1 day ago</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                                    <i class="fas fa-thumbs-up mr-1 text-xs"></i>
+                                    <span data-mock="true">89</span>
+                                </span>
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800" data-mock="true">
+                                    <i class="fas fa-reply mr-1 text-xs"></i>12 replies
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 leading-relaxed mb-3" data-mock="true">
+                            Excellent breakdown of the concepts! I've been working in this field for 5 years and your explanation helped me understand some nuances I had missed. The practical examples really made the difference. Subscribed! 👍
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <span data-mock="true">
+                                    <i class="fas fa-smile text-green-500 mr-1"></i>Positive
+                                </span>
+                                <span data-mock="true">41 words</span>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <!-- Pagination -->
+            <div class="flex items-center justify-between bg-white rounded-xl shadow-sm border p-6">
+                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                    <span>Showing</span>
+                    <select class="border border-gray-300 rounded px-2 py-1 text-sm">
+                        <option data-mock="true">20</option>
+                        <option data-mock="true">50</option>
+                        <option data-mock="true">100</option>
+                    </select>
+                    <span>of <strong data-bind="totalComments" data-mock="true">847</strong> comments</span>
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-chevron-left mr-1"></i>Previous
+                    </button>
+                    <div class="flex items-center space-x-1">
+                        <button class="w-8 h-8 bg-youtube-red text-white rounded-lg text-sm font-medium" data-mock="true">1</button>
+                        <button class="w-8 h-8 text-gray-700 hover:bg-gray-100 rounded-lg text-sm" data-mock="true">2</button>
+                        <button class="w-8 h-8 text-gray-700 hover:bg-gray-100 rounded-lg text-sm" data-mock="true">3</button>
+                        <span class="px-2 text-gray-400">...</span>
+                        <button class="w-8 h-8 text-gray-700 hover:bg-gray-100 rounded-lg text-sm" data-mock="true">43</button>
+                    </div>
+                    <button class="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Next<i class="fas fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CommentsList -->
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: ExportModal [file export options] -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" style="display: none;" data-bind="showExportModal">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-gray-900">Export Comments</h3>
+                <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="p-3 border-2 border-blue-500 bg-blue-50 rounded-lg text-center transition-colors">
+                            <i class="fas fa-file-csv text-blue-500 mb-2 block text-lg"></i>
+                            <span class="text-sm font-medium text-blue-700">CSV</span>
+                        </button>
+                        <button class="p-3 border-2 border-gray-200 hover:border-gray-300 rounded-lg text-center transition-colors">
+                            <i class="fas fa-code text-gray-400 mb-2 block text-lg"></i>
+                            <span class="text-sm font-medium text-gray-600">JSON</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Include Fields</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" checked class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                            <span class="ml-2 text-sm text-gray-700">Comment Text</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" checked class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                            <span class="ml-2 text-sm text-gray-700">Author Name</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" checked class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                            <span class="ml-2 text-sm text-gray-700">Like Count</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" checked class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                            <span class="ml-2 text-sm text-gray-700">Timestamp</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                            <span class="ml-2 text-sm text-gray-700">Replies</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-end space-x-3 mt-6">
+                <button class="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 transition-colors">
+                    Cancel
+                </button>
+                <button 
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                    data-event="click:handleDownload"
+                    data-implementation="Should generate and download the selected file format"
+                >
+                    <i class="fas fa-download mr-2"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ExportModal -->
+
+    <script>
+        // TODO: Implement YouTube Data API integration
+        // TODO: Implement comment extraction logic
+        // TODO: Implement sorting and filtering functionality
+        // TODO: Implement export functionality
+        // TODO: Implement pagination controls
+        // TODO: Implement search functionality
+        
+        (function() {
+            // Simple interaction handlers for demo purposes
+            document.addEventListener('DOMContentLoaded', function() {
+                // Placeholder for future JavaScript functionality
+                console.log('YouTube Comment Extractor loaded');
+            });
+        })();
+    </script>
+</body>
+</html>

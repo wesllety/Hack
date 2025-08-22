@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Comment Extractor - Extrator de Comentários</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        youtube: {
+                            red: '#FF0000',
+                            dark: '#282828',
+                            light: '#606060'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-inter">
+    
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-youtube-red rounded flex items-center justify-center">
+                        <i class="fas fa-comment-dots text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-900">YT Comment Extractor</h1>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-600 hover:text-gray-900 font-medium">Início</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900 font-medium">Sobre</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-900 font-medium">Contato</a>
+                </nav>
+                <button class="md:hidden">
+                    <i class="fas fa-bars text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContainer -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- @COMPONENT: InputSection -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Extrair Comentários do YouTube</h2>
+                    <p class="text-gray-600">Cole o link do vídeo ou apenas o ID para começar a extração</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="relative">
+                        <label for="youtube-url" class="block text-sm font-medium text-gray-700 mb-2">
+                            Link ou ID do Vídeo
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fab fa-youtube text-youtube-red text-lg"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="youtube-url"
+                                data-mock="true"
+                                placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ ou dQw4w9WgXcQ"
+                                class="block w-full pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent placeholder-gray-400 text-sm"
+                            >
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <button class="text-gray-400 hover:text-gray-600" data-implementation="Clear input field">
+                                    <i class="fas fa-times text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @STATE: urlValid:boolean = false, urlError:string = "" -->
+                        <p class="mt-2 text-xs text-gray-500">Formatos aceitos: URL completa, URL encurtada ou apenas o ID do vídeo</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button 
+                            data-event="click:handleExtraction" 
+                            data-implementation="Should validate URL and start extraction process"
+                            class="flex-1 bg-youtube-red text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors focus:ring-4 focus:ring-red-100 flex items-center justify-center space-x-2"
+                        >
+                            <i class="fas fa-download"></i>
+                            <span>Extrair Comentários</span>
+                        </button>
+                        <button 
+                            data-event="click:showAdvancedOptions"
+                            class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center space-x-2"
+                        >
+                            <i class="fas fa-cog"></i>
+                            <span>Opções</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Options Panel (Hidden by default) -->
+                <!-- @STATE: showAdvanced:boolean = false -->
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200" data-bind="showAdvanced" style="display: none;">
+                    <h3 class="text-sm font-medium text-gray-900 mb-3">Configurações Avançadas</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" checked data-mock="true">
+                                <span class="text-sm text-gray-700">Incluir respostas</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" class="rounded border-gray-300 text-youtube-red focus:ring-youtube-red" data-mock="true">
+                                <span class="text-sm text-gray-700">Apenas comentários fixados</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1">Limite de comentários</label>
+                            <select class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent text-sm" data-mock="true">
+                                <option>100</option>
+                                <option>500</option>
+                                <option>1000</option>
+                                <option>Todos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1">Formato de exportação</label>
+                            <select class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent text-sm" data-mock="true">
+                                <option>CSV</option>
+                                <option>JSON</option>
+                                <option>Excel</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: InputSection -->
+
+        <!-- @COMPONENT: ProgressSection (Visible during extraction) -->
+        <!-- @STATE: isExtracting:boolean = false, progress:number = 0 -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8" data-bind="isExtracting" style="display: none;">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-youtube-red/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-sync-alt text-youtube-red animate-spin text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Extraindo Comentários...</h3>
+                    <p class="text-gray-600 mb-4" data-bind="progress">Processando comentário 245 de 1,234</p>
+                    
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                        <div class="bg-youtube-red h-2 rounded-full transition-all duration-300" style="width: 20%" data-bind="progress"></div>
+                    </div>
+                    
+                    <button class="text-gray-500 hover:text-gray-700 text-sm" data-event="click:cancelExtraction">
+                        Cancelar Extração
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ProgressSection -->
+
+        <!-- @COMPONENT: VideoInfoSection -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8" data-bind="videoData">
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="flex-shrink-0">
+                    <!-- A YouTube video thumbnail showing a music video with colorful visuals and stage lighting -->
+                    <img 
+                        src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=225" 
+                        alt="Thumbnail do vídeo" 
+                        class="w-full md:w-64 h-36 object-cover rounded-lg"
+                        data-mock-image="true"
+                        data-implementation="Use video thumbnail from YouTube API"
+                    >
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2" data-bind="video.title" data-mock="true">
+                        Rick Astley - Never Gonna Give You Up (Official Music Video)
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+                        <span data-bind="video.channelTitle" data-mock="true">
+                            <i class="fas fa-user-circle mr-1"></i>
+                            Rick Astley
+                        </span>
+                        <span data-bind="video.publishedAt" data-mock="true">
+                            <i class="fas fa-calendar mr-1"></i>
+                            25 out 2009
+                        </span>
+                        <span data-bind="video.viewCount" data-mock="true">
+                            <i class="fas fa-eye mr-1"></i>
+                            1.4B visualizações
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800" data-bind="video.commentCount" data-mock="true">
+                            <i class="fas fa-comment mr-1"></i>
+                            2.8M comentários
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800" data-bind="video.likeCount" data-mock="true">
+                            <i class="fas fa-thumbs-up mr-1"></i>
+                            14M curtidas
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800" data-bind="video.duration" data-mock="true">
+                            <i class="fas fa-clock mr-1"></i>
+                            3:33
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VideoInfoSection -->
+
+        <!-- @COMPONENT: ControlsSection -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">Comentários Extraídos</h3>
+                    <p class="text-sm text-gray-600" data-bind="comments.length" data-mock="true">2,847 comentários encontrados</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <button 
+                        data-event="click:exportComments"
+                        class="flex items-center justify-center space-x-2 px-4 py-2 bg-youtube-red text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                    >
+                        <i class="fas fa-download"></i>
+                        <span>Exportar</span>
+                    </button>
+                    <button class="flex items-center justify-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                        <i class="fas fa-share-alt"></i>
+                        <span>Compartilhar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search and Filter Controls -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Buscar comentários</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-search text-gray-400 text-sm"></i>
+                            </div>
+                            <input 
+                                type="text" 
+                                placeholder="Digite para buscar..."
+                                class="block w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent text-sm"
+                                data-event="input:handleSearch"
+                                data-mock="true"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ordenar por</label>
+                        <select 
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent text-sm"
+                            data-event="change:handleSort"
+                            data-mock="true"
+                        >
+                            <option value="relevance">Relevância</option>
+                            <option value="likes">Mais curtidos</option>
+                            <option value="newest">Mais recentes</option>
+                            <option value="oldest">Mais antigos</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Filtrar por</label>
+                        <select 
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-youtube-red focus:border-transparent text-sm"
+                            data-event="change:handleFilter"
+                            data-mock="true"
+                        >
+                            <option value="all">Todos os comentários</option>
+                            <option value="replies">Com respostas</option>
+                            <option value="no-replies">Sem respostas</option>
+                            <option value="high-likes">Muito curtidos (100+)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="flex items-end">
+                    <div class="flex rounded-lg border border-gray-300 overflow-hidden">
+                        <button 
+                            class="px-3 py-2 bg-youtube-red text-white text-sm font-medium"
+                            data-event="click:setViewMode('cards')"
+                            data-implementation="Toggle to card view"
+                        >
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button 
+                            class="px-3 py-2 bg-white text-gray-700 hover:bg-gray-50 text-sm font-medium"
+                            data-event="click:setViewMode('table')"
+                            data-implementation="Toggle to table view"
+                        >
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ControlsSection -->
+
+        <!-- @COMPONENT: CommentsSection -->
+        <div class="space-y-6">
+            <!-- Card View -->
+            <!-- @MAP: comments.map(comment => ( -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                <div class="flex space-x-4">
+                    <!-- A diverse user avatar showing a professional headshot with friendly expression -->
+                    <img 
+                        src="https://pixabay.com/get/gd4dfcc4ac7948da82fca179e1980dfbb4bdc06360077ba97fcd8c572c2f7c62f6204f7d5e9c495241afcc515c3a35cec96b87ad77efe7d3e4caa0095f5f616d6_1280.jpg" 
+                        alt="Avatar do usuário" 
+                        class="w-12 h-12 rounded-full object-cover"
+                        data-mock-image="true"
+                        data-bind="comment.authorProfileImageUrl"
+                    >
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <h4 class="text-sm font-semibold text-gray-900" data-bind="comment.authorDisplayName" data-mock="true">
+                                Maria Silva
+                            </h4>
+                            <span class="text-xs text-gray-500" data-bind="comment.publishedAt" data-mock="true">
+                                há 2 dias
+                            </span>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed mb-3" data-bind="comment.textDisplay" data-mock="true">
+                            Essa música nunca sai de moda! Toda vez que escuto me lembra da minha adolescência. Rick Astley é um ícone! 🎵✨
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span data-bind="comment.likeCount" data-mock="true">1.2K</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-reply"></i>
+                                    <span data-bind="comment.totalReplyCount" data-mock="true">45 respostas</span>
+                                </div>
+                            </div>
+                            <button class="text-xs text-youtube-red hover:text-red-700 font-medium" data-event="click:toggleReplies">
+                                Ver respostas
+                            </button>
+                        </div>
+                        
+                        <!-- Replies Section (Collapsed by default) -->
+                        <!-- @STATE: showReplies:boolean = false -->
+                        <div class="mt-4 pl-4 border-l-2 border-gray-100 space-y-3" data-bind="showReplies" style="display: none;">
+                            <!-- @MAP: comment.replies.map(reply => ( -->
+                            <div class="flex space-x-3">
+                                <!-- A different user avatar showing another professional headshot -->
+                                <img 
+                                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=60" 
+                                    alt="Avatar da resposta" 
+                                    class="w-8 h-8 rounded-full object-cover"
+                                    data-mock-image="true"
+                                    data-bind="reply.authorProfileImageUrl"
+                                >
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <h5 class="text-xs font-semibold text-gray-900" data-bind="reply.authorDisplayName" data-mock="true">
+                                            João Santos
+                                        </h5>
+                                        <span class="text-xs text-gray-500" data-bind="reply.publishedAt" data-mock="true">
+                                            há 1 dia
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-700 text-xs leading-relaxed" data-bind="reply.textDisplay" data-mock="true">
+                                        Concordo totalmente! É impossível não cantar junto 😄
+                                    </p>
+                                    <div class="flex items-center space-x-3 mt-1 text-xs text-gray-500">
+                                        <div class="flex items-center space-x-1">
+                                            <i class="fas fa-thumbs-up"></i>
+                                            <span data-bind="reply.likeCount" data-mock="true">23</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <!-- Additional comment cards... -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                <div class="flex space-x-4">
+                    <!-- A different user avatar showing a creative professional headshot -->
+                    <img 
+                        src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" 
+                        alt="Avatar do usuário" 
+                        class="w-12 h-12 rounded-full object-cover"
+                        data-mock-image="true"
+                    >
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <h4 class="text-sm font-semibold text-gray-900" data-mock="true">Carlos Oliveira</h4>
+                            <span class="text-xs text-gray-500" data-mock="true">há 5 horas</span>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed mb-3" data-mock="true">
+                            O melhor rickroll de todos os tempos! Quantas pessoas foram parar aqui "sem querer"? 😂
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span data-mock="true">892</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-reply"></i>
+                                    <span data-mock="true">12 respostas</span>
+                                </div>
+                            </div>
+                            <button class="text-xs text-youtube-red hover:text-red-700 font-medium">
+                                Ver respostas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                <div class="flex space-x-4">
+                    <!-- Another diverse user avatar showing a friendly professional -->
+                    <img 
+                        src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" 
+                        alt="Avatar do usuário" 
+                        class="w-12 h-12 rounded-full object-cover"
+                        data-mock-image="true"
+                    >
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <h4 class="text-sm font-semibold text-gray-900" data-mock="true">Ana Costa</h4>
+                            <span class="text-xs text-gray-500" data-mock="true">há 1 semana</span>
+                        </div>
+                        <p class="text-gray-700 text-sm leading-relaxed mb-3" data-mock="true">
+                            Vim aqui pelo TikTok e não me arrependi! Essa música é atemporal, toda geração precisa conhecer 🔥
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span data-mock="true">2.1K</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-reply"></i>
+                                    <span data-mock="true">67 respostas</span>
+                                </div>
+                            </div>
+                            <button class="text-xs text-youtube-red hover:text-red-700 font-medium">
+                                Ver respostas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CommentsSection -->
+
+        <!-- @COMPONENT: PaginationSection -->
+        <div class="flex flex-col sm:flex-row items-center justify-between bg-white rounded-xl shadow-sm border border-gray-200 p-6 mt-8">
+            <div class="text-sm text-gray-700 mb-4 sm:mb-0" data-mock="true">
+                Mostrando <span class="font-semibold">1</span> a <span class="font-semibold">20</span> de <span class="font-semibold">2.847</span> comentários
+            </div>
+            <div class="flex items-center space-x-2">
+                <button class="px-3 py-2 text-sm text-gray-500 bg-gray-100 rounded-lg cursor-not-allowed" disabled>
+                    <i class="fas fa-chevron-left mr-1"></i>
+                    Anterior
+                </button>
+                <div class="flex space-x-1">
+                    <button class="px-3 py-2 text-sm bg-youtube-red text-white rounded-lg">1</button>
+                    <button class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">2</button>
+                    <button class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">3</button>
+                    <span class="px-3 py-2 text-sm text-gray-500">...</span>
+                    <button class="px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg" data-mock="true">143</button>
+                </div>
+                <button class="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Próximo
+                    <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: PaginationSection -->
+
+        <!-- @COMPONENT: AnalyticsSection -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total de Comentários</p>
+                        <p class="text-2xl font-bold text-gray-900" data-bind="analytics.totalComments" data-mock="true">2.847</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-comments text-blue-600 text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total de Curtidas</p>
+                        <p class="text-2xl font-bold text-gray-900" data-bind="analytics.totalLikes" data-mock="true">156.4K</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-thumbs-up text-green-600 text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Com Respostas</p>
+                        <p class="text-2xl font-bold text-gray-900" data-bind="analytics.withReplies" data-mock="true">891</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-reply text-yellow-600 text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Média de Curtidas</p>
+                        <p class="text-2xl font-bold text-gray-900" data-bind="analytics.averageLikes" data-mock="true">55</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-purple-600 text-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AnalyticsSection -->
+
+    </main>
+    <!-- @END_COMPONENT: MainContainer -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-sm text-gray-600">
+                <p>&copy; 2024 YT Comment Extractor. Desenvolvido com <i class="fas fa-heart text-youtube-red"></i> para a comunidade.</p>
+                <p class="mt-2">
+                    <a href="#" class="hover:text-gray-900">Termos de Uso</a> · 
+                    <a href="#" class="hover:text-gray-900">Política de Privacidade</a> · 
+                    <a href="#" class="hover:text-gray-900">Contato</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement YouTube Data API integration, comment extraction logic, export functionality, and search/filter features
+        
+        (function() {
+            // Sample interactions for demo purposes only
+            
+            // Toggle advanced options
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-event*="showAdvancedOptions"]')) {
+                    const panel = e.target.closest('.bg-white').querySelector('.bg-gray-50');
+                    if (panel) {
+                        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+                    }
+                }
+                
+                // Toggle replies
+                if (e.target.closest('[data-event*="toggleReplies"]')) {
+                    const repliesSection = e.target.closest('.bg-white').querySelector('[data-bind="showReplies"]');
+                    if (repliesSection) {
+                        repliesSection.style.display = repliesSection.style.display === 'none' ? 'block' : 'none';
+                        e.target.textContent = repliesSection.style.display === 'none' ? 'Ver respostas' : 'Ocultar respostas';
+                    }
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
